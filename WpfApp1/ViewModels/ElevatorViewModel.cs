@@ -11,6 +11,20 @@ namespace WpfApp1.ViewModels
     {
         private int _currentFloor = 0;
         private Doorstate _door;
+        private int _passengerCount;
+        public int PassengerCount
+        {
+            get { return _passengerCount; }
+            set
+            {
+                _passengerCount = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(TotalWeight));
+                OnPropertyChanged(nameof(WeightColor));
+            }
+        }
+        public int TotalWeight { get { return _passengerCount * 75; } }
+        public bool IsOverLoaded { get { return TotalWeight > 400; } }
         public Doorstate Door
         {
             get { return _door; }
@@ -67,6 +81,10 @@ namespace WpfApp1.ViewModels
 
         public RelayCommand OpenDoorCommand { get; }
         public RelayCommand CloseDoorCommand { get; }
+        
+        public RelayCommand PassangerInCommand { get; }
+        public RelayCommand PassangerOutCommand { get; }
+
 
         public ElevatorViewModel()
         {
@@ -75,6 +93,9 @@ namespace WpfApp1.ViewModels
 
             OpenDoorCommand = new RelayCommand(OpenDoor);
             CloseDoorCommand = new RelayCommand(CloseDoor);
+
+            PassangerInCommand = new RelayCommand(PassengerIn);
+            PassangerOutCommand = new RelayCommand(PassengerOut);
 
         }
 
@@ -116,12 +137,52 @@ namespace WpfApp1.ViewModels
 
         private bool IsReadyToMove()
         {
-            if(Door == Doorstate.Open)
+            if (IsOverLoaded)
+            {
+                Message = "The elevator is overloaded";
+                return false;
+            }
+            else if(Door == Doorstate.Open)
             {
                 Message = "Close the door first";
                 return false;
             }
-            return true;
+                return true;
+        }
+
+        public string WeightColor { get { return IsOverLoaded ? "Red" : "Black"; } }
+
+        public void PassengerIn()
+        {
+            if(Door == Doorstate.Closed)
+            {
+                Message = "Open the door first";
+            }
+            else if (IsOverLoaded)
+            {
+                Message = "The elevator is overloaded";
+            }
+            else
+            {
+                PassengerCount++;
+                Message = string.Empty;
+            }
+        }
+        public void PassengerOut()
+        {
+            if (Door == Doorstate.Closed)
+            {
+                Message = "Open the door first";
+            }
+            else if (PassengerCount ==0)
+            {
+                Message = "The elevator is empty";
+            }
+            else
+            {
+                PassengerCount--;
+                Message = string.Empty;
+            }
         }
     }
 }
